@@ -70,15 +70,19 @@
       utm_campaign: params.get('utm_campaign')
     };
 
+    // New Supabase keys (sb_publishable_...) go in the apikey header only.
+    // Legacy anon keys (JWTs starting with eyJ) also need the Authorization header.
+    var headers = {
+      'apikey': cfg.SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=minimal'
+    };
+    if (/^eyJ/.test(cfg.SUPABASE_ANON_KEY)) headers['Authorization'] = 'Bearer ' + cfg.SUPABASE_ANON_KEY;
+
     try {
       var res = await fetch(cfg.SUPABASE_URL + '/rest/v1/' + cfg.TABLE, {
         method: 'POST',
-        headers: {
-          'apikey': cfg.SUPABASE_ANON_KEY,
-          'Authorization': 'Bearer ' + cfg.SUPABASE_ANON_KEY,
-          'Content-Type': 'application/json',
-          'Prefer': 'return=minimal'
-        },
+        headers: headers,
         body: JSON.stringify(row)
       });
       // 201 = saved. 409 = this email is already registered for this class: send them through anyway.
